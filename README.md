@@ -2,6 +2,11 @@
 
 **Autore:** Alessio Guarino
 **Licenza:** MIT (codice) · CC BY 4.0 (testi, documentazione e grafica originali)
+## Contributi 
+
+Concept, mappatura elementi → note, scale, struttura dell'interfaccia e
+scelte di design: Alessio Guarino. Il codice è stato generato con
+l'assistenza di MiniMax Code sulla base delle sue istruzioni.
 **Demo:** (https://cameraclose.github.io/periodic-table-sound/)
 La tavola periodica come strumento musicale. Ogni elemento è una nota: il
 numero atomico Z decide la classe cromatica, il periodo decide l'ottava.
