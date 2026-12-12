@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!-- Periodic Table Sound - (c) 2026 Alessio Guarino - MIT License
+     Testi, documentazione e grafica originali: CC BY 4.0, Alessio Guarino.
+     Vedi LICENSE, README.md e THIRD_PARTY.md -->
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Periodic Table Sound — 118 elementi, una scala: suona la tavola periodica</title>
+<meta name="description" content="Periodic Table Sound di Alessio Guarino: 118 elementi, una scala: suona la tavola periodica. Scala e tonica, multi-traccia, quantizzazione ed export WAV e MIDI." />
+<meta name="author" content="Alessio Guarino" />
+<meta name="copyright" content="Copyright (c) 2026 Alessio Guarino" />
+<meta name="license" content="MIT" />
+<meta name="keywords" content="tavola periodica, musica, sintesi, Web Audio API, MIDI, WAV, sequencer" />
+<link rel="license" href="LICENSE" />
+<link rel="canonical" href="https://qjypbvrdwkx6w.space.mcode.io/" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CreativeWork",
+  "name": "Periodic Table Sound",
+  "description": "Strumento musicale nel browser: i 118 elementi della tavola periodica suonano come note, con scala e tonica, registrazione multi-traccia, quantizzazione ed export WAV e MIDI.",
+  "author": { "@type": "Person", "name": "Alessio Guarino" },
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "keywords": ["tavola periodica", "musica", "Web Audio API", "MIDI", "WAV"]
+}
+</script>
+<link rel="stylesheet" href="css/fonts.css?v=9" />
+<link rel="stylesheet" href="css/style.css?v=9" />
+</head>
+<body>
+<div class="studio" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="atom" viewBox="0 0 64 64" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.7">
+        <ellipse cx="32" cy="32" rx="27" ry="10.5" />
+        <ellipse cx="32" cy="32" rx="27" ry="10.5" transform="rotate(60 32 32)" />
+        <ellipse cx="32" cy="32" rx="27" ry="10.5" transform="rotate(-60 32 32)" />
+      </g>
+      <circle cx="32" cy="32" r="3.6" fill="currentColor" />
+    </svg>
+    <div class="brand-text">
+      <h1>Periodic Table Sound</h1>
+      <p>di Alessio Guarino &middot; passa il mouse per sentire, clicca per fissare la nota</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="btnGuide" class="btn" title="Guida rapida" aria-label="Apri la guida rapida">?</button>
+    <button id="btnAtomic" class="btn" title="Suona gli elementi da Z=1 a Z=118 in ordine atomico">&#9654; Ordine atomico</button>
+    <button id="btnPedal" class="btn" title="Pedale di sustain (tieni premuto Shift)">Pedale <kbd>Shift</kbd></button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="plaque">
+    <div class="plaque-head">
+      <span class="plaque-cap">Periodic Table Sound &mdash; 118 elementi, una scala</span>
+      <div class="seg" id="colorModes">
+        <button type="button" data-mode="famiglie" class="on" title="Colore per famiglia chimica">Famiglie</button>
+        <button type="button" data-mode="note">Note</button>
+        <button type="button" data-mode="mono">Mono</button>
+      </div>
+      <label class="field">Scala
+        <select id="scaleSel">
+          <option value="libera">Libera</option>
+          <option value="maggiore">Maggiore</option>
+          <option value="minore">Minore naturale</option>
+          <option value="pent-mag" selected>Pentatonica maggiore</option>
+          <option value="pent-min">Pentatonica minore</option>
+        </select>
+      </label>
+      <label class="field">Tonica
+        <select id="scaleRoot">
+          <option value="0" selected>Do</option>
+          <option value="1">Do&#9839;</option>
+          <option value="2">Re</option>
+          <option value="3">Re&#9839;</option>
+          <option value="4">Mi</option>
+          <option value="5">Fa</option>
+          <option value="6">Fa&#9839;</option>
+          <option value="7">Sol</option>
+          <option value="8">Sol&#9839;</option>
+          <option value="9">La</option>
+          <option value="10">La&#9839;</option>
+          <option value="11">Si</option>
+        </select>
+      </label>
+      <span id="scaleInfo" class="scale-info">118 note</span>
+      <button id="btnScalePlay" class="btn tiny" title="Ascolta la scala">&#9834; Prova</button>
+      <label class="field">Dimensione
+        <select id="zoom">
+          <option value="s" selected>Compatta</option>
+          <option value="m">Normale</option>
+          <option value="l">Larga</option>
+        </select>
+      </label>
+    </div>
+    <div class="ptable-wrap">
+      <div class="ptable-layout s" id="ptableLayout">
+        <div class="ptable-side" id="ptableSide" aria-hidden="true"></div>
+        <div class="ptable-main">
+      <div class="ptable-overlay">
+        <div>
+          <h2 class="plaque-title">Periodic Table Sound</h2>
+          <p class="plaque-sub">by Alessio Guarino &middot; elementi &rarr; note</p>
+        </div>
+        <svg class="atom big" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="1.7">
+            <ellipse cx="32" cy="32" rx="27" ry="10.5" />
+            <ellipse cx="32" cy="32" rx="27" ry="10.5" transform="rotate(60 32 32)" />
+            <ellipse cx="32" cy="32" rx="27" ry="10.5" transform="rotate(-60 32 32)" />
+          </g>
+          <circle cx="32" cy="32" r="3.6" fill="currentColor" />
+        </svg>
+      </div>
+          <div class="ptable-head" id="ptableHead" aria-hidden="true"></div>
+          <div class="ptable" id="ptable" role="group" aria-label="Tavola periodica sonora"></div>
+        </div>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="fam-scale-head"><span>Palette famiglie chimiche</span></div>
+    <div class="fam-scale" id="ptScale"></div>
+  </section>
+
+  <aside class="side">
+    <section class="panel">
+      <div class="panel-head"><h2>Timbro</h2></div>
+      <div class="chips" id="timbres"></div>
+      <div id="kitMap" class="kit-map" hidden></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Elemento</h2></div>
+      <div id="detail" class="detail"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Basi &middot; Tracce</h2>
+        <div class="panel-tools">
+          <span id="clock" class="clock" role="timer" aria-live="off" aria-label="Posizione del trasporto">
+            <b id="clockNow">0:00.0</b><i>/</i><span id="clockTotal">0:00.0</span>
+          </span>
+          <button id="btnAddTrack" class="btn tiny">+ Traccia</button>
+        </div>
+      </div>
+      <div class="transport">
+        <button id="btnRec" class="btn rec">&#9679; Registra</button>
+        <label class="field recdur">Durata
+          <select id="recDur" title="Quanto dura la registrazione">
+            <option value="0" selected>Loop</option>
+            <option value="5">5 s</option>
+            <option value="10">10 s</option>
+            <option value="15">15 s</option>
+          </select>
+        </label>
+        <button id="btnPlay" class="btn">&#9654; Riproduci</button>
+        <button id="btnLoop" class="btn">&#8635; Loop</button>
+        <button id="btnQuant" class="btn">&#9636; Quantizza</button>
+        <button id="btnClear" class="btn">&#9003; Svuota</button>
+        <button id="btnClick" class="btn" title="Metronomo">&#9834; Click</button>
+        <label class="field loopbars">Loop
+          <select id="loopBars">
+            <option value="1">1 battuta</option>
+            <option value="2" selected>2 battute</option>
+            <option value="4">4 battute</option>
+            <option value="8">8 battute</option>
+            <option value="0">Auto</option>
+          </select>
+        </label>
+        <label class="field bpm">BPM<input type="number" id="bpm" min="40" max="240" value="120" /></label>
+      </div>
+      <div id="tracks" class="tracks"></div>
+      <div class="rec-foot">
+        <span id="timeInfo">0.0s &middot; 0 tracce</span>
+        <div class="exports">
+          <button id="btnWav" class="btn small">Mixdown WAV</button>
+          <button id="btnMidi" class="btn small">MIDI multi-traccia</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Effetti</h2><button id="btnResetFx" class="btn tiny">Azzera</button></div>
+      <label class="row master-row"><span>Volume</span><input type="range" id="vol" min="0" max="100" value="78" /><output id="volOut">78</output></label>
+      <div id="rack" class="rack"></div>
+    </section>
+
+    <section class="panel">
+      <details class="panel-details" id="comeFunziona">
+        <summary class="panel-head panel-sum">
+          <h2>Come funziona</h2>
+          <i class="panel-caret" aria-hidden="true"></i>
+        </summary>
+      <ul class="notes">
+        <li><b>Nota</b>: il numero atomico Z decide la classe cromatica. H=Do, He=Do&#9839;, Li=Re, Be=Re&#9839;; Z=13 torna al Do.</li>
+        <li><b>Ottava</b>: la riga (periodo) decide l'ottava, quindi scendendo la tabella la musica sale.</li>
+        <li><b>Suona</b>: passa il mouse sull'elemento per l'anteprima, clicca per <b>fissare</b> la nota (di nuovo per spegnerla, <kbd>Esc</kbd> per spegnere tutte). Su telefono: <b>tocca</b> per sentire, <b>tieni premuto</b> per fissare.</li>
+        <li><b>Colore</b>: la <b>palette delle famiglie chimiche</b> distingue i gruppi della tavola; <i>Note</i> colora per classe cromatica, <i>Mono</i> lascia la lastra in bianco e nero.</li>
+        <li><b>Armonia</b>: all'avvio e' attiva la <b>pentatonica maggiore in Do</b>: gli elementi fuori scala si spengono e la composizione diventa armonia. Scegli un'altra <b>scala</b> (maggiore, minore, pentatonica) e la <b>tonica</b>, oppure <b>Libera</b> per sbloccare tutte le note. <i>Prova</i> la suona.</li>
+        <li><b>Batteria</b>: il timbro <b>Batteria elettronica</b> è un kit completo. Ogni famiglia chimica attiva un componente (cassa, tom, rullante, clap, hi-hat, crash, ride, rimshot) e la nota dell'elemento lo intona.</li>
+        <li><b>Multi-traccia</b>: il punto rosso <b>arma</b> la traccia su cui registri. <b>Registra</b> sostituisce il contenuto della traccia armata, <b>Quantizza</b> la allinea alla griglia 1/16, <b>M</b>/<b>S</b> silenziano o isolano.</li>
+        <li><b>Tempo e loop</b>: imposta le battute del loop, il BPM e la <b>durata</b> della registrazione (Loop, 5, 10 o 15 secondi); aggiungi tracce con <b>+ Traccia</b> e clicca sul binario per spostare la posizione.</li>
+        <li><b>Esporta</b>: il <b>Mixdown WAV</b> fonde tutte le tracce, il <b>MIDI multi-traccia</b> salva un canale per traccia.</li>
+      </ul>
+      </details>
+      <p class="credit">Periodic Table Sound &middot; Alessio Guarino &middot; <a class="lic-link" href="LICENSE">Licenza MIT</a> &middot; Created by Minimax Code</p>
+    </section>
+  </aside>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/data.js?v=9"></script>
+<script src="js/fx-spec.js?v=9"></script>
+<script src="js/effects.js?v=9"></script>
+<script src="js/audio.js?v=9"></script>
+<!-- ============ mini-guida al primo avvio ============ -->
+<div id="guide" class="guide" hidden>
+  <div class="guide-box" role="dialog" aria-modal="true" aria-labelledby="guide-t" aria-describedby="guide-d">
+    <p class="guide-step" id="guide-step">1 / 3</p>
+    <h2 id="guide-t">La tavola suona</h2>
+    <p id="guide-d"></p>
+    <div class="guide-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+    <div class="guide-azioni">
+      <button id="guideSkip" class="btn small" type="button">Salta</button>
+      <button id="guideNext" class="btn small on" type="button">Avanti</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js?v=9"></script>
+</body>
+</html>
