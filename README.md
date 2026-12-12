@@ -21,7 +21,8 @@ multi-traccia, quantizzazione ed export WAV e MIDI.
    le note. Il pulsante **♪ Prova** ascolta la scala scelta.
 3. **Basi**: arma una traccia (punto rosso), premi **Registra** e suona: il
    trasporto gira da solo e le note cadono sulla posizione che vedi. La
-   durata è regolabile (Loop, 5, 10 o 15 secondi). **Quantizza** allinea
+   durata è regolabile (5, 10 o 15 secondi, oppure uguale alla lunghezza
+   del loop). **Quantizza** allinea
    alla griglia 1/16, **+ Traccia** aggiunge un canale, **M**/**S** silenziano
    o isolano.
 4. **Esporta**: il **Mixdown WAV** fonde tutte le tracce, il **MIDI
@@ -31,26 +32,42 @@ multi-traccia, quantizzazione ed export WAV e MIDI.
 ## Demo sonora
 
 Il pulsante **▶ Ascolta la demo** in alto a destra avvia una composizione di
-112 secondi interamente generata dal motore di sintesi del progetto: nessun
-campione, nessun file audio esterno, nessuna rete.
+**24 secondi** interamente generata dal motore di sintesi del progetto:
+nessun campione, nessun file audio esterno, nessuna rete.
 
-Le sezioni sono *Introduction - The Elements* (0-15 s), *Elettronico - The
-Circuit* (15-35 s), *Harmony - The Elements Together* (35-55 s), *Rhythm - The
-Atomic Beat* (55-70 s), *Full Composition - Periodic Symphony* (70-90 s) e
-*Groove - Pulse Finale* (90-112 s).
+La traccia si chiama *Tre Strati - The Layers* ed è fatta di **tre strati
+soltanto**, senza sezioni complesse e senza effetti:
 
-*Elettronico - The Circuit* è una **traccia originale**, composta da zero per
-questo progetto e costruita a strati: basso pulsante, beat con il kit di
-batteria, motivo sulla campana, controvoce sul flauto e il delay che risponde.
-Non riprende né evoca brani o artisti specifici. Tutte le note stanno nella
+- **basso**: ottave pulsanti sull'organo (Do4 e Sol4), a 120 BPM;
+- **beat**: cassa, rullante e hi-hat presi dal kit di batteria;
+- **melodia**: motivo sulla campana, due frasi che si alternano.
+
+È una **traccia originale**, composta da zero per questo progetto: non
+riprende né evoca brani o artisti specifici. Tutte le note stanno nella
 **scala attiva** scelta dal visitatore: la partitura viene adattata alla
 tonica e al modo selezionati, mantenendo il contorno melodico.
 
 Durante la riproduzione la tavola si illumina sugli elementi che stanno
-suonando e il player in basso mostra simbolo e nome dell'elemento, sezione
-corrente, BPM, strumento e progressione, con Play/Pausa, Stop, Replay e
-volume. La demo si interrompe da sola se suoni un elemento o se premi Registra,
-e al termine ripristina il rack di effetti com'era prima.
+suonando e il player in basso mostra simbolo e nome dell'elemento, la
+progressione dei 24 secondi, i BPM e il volume, con Play/Pausa, Stop e
+Replay. **Stop** spegne tutte le voci e lascia la tavola suonabile; la demo
+si interrompe anche da sola se suoni un elemento o se premi Registra.
+
+Il pulsante crea o riprende l'AudioContext **dentro il gesto del clic**, come
+chiedono i browser, e poi programma tutte le note con il clock
+dell'AudioContext: nessun timer, nessuna promise, nessun effetto. Se il
+browser tiene l'audio bloccato, la demo lo dice con un avviso chiaro
+("Clicca per attivare l'audio") e il pulsante torna allo stato iniziale
+invece di restare fermo.
+
+## Schermi piccoli
+
+Sotto i 700 px di larghezza la pagina mette in alto un avviso con due
+scelte: **Ascolta la demo** (attiva subito l'audio e salta l'avviso) e
+**Provalo comunque** (chiude l'avviso e lascia provare la tavola). La scelta
+"Provalo comunque" resta memorizzata tra le visite. La tavola scorre in
+orizzontale e i pulsanti restano grandi abbastanza per il tocco; la
+mini-guida si apre a schermo intero e si chiude con "Salta" o con Esc.
 
 ## Requisiti
 

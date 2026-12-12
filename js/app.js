@@ -1500,6 +1500,38 @@
     try { localStorage.setItem('pts-guide-v1', '1'); } catch (e) {}
   }
 
+  /* ---------- schermi piccoli: avviso discreto e chiudibile ---------- */
+  var SMALL_KEY = 'pts-small-notice-v1';
+  function wireSmallScreen() {
+    var box = $('smallNotice');
+    if (!box) return;
+    var viaSession = false, viaLocal = false;
+    try { viaSession = sessionStorage.getItem(SMALL_KEY) === '1'; } catch (e) {}
+    try { viaLocal = localStorage.getItem(SMALL_KEY) === '1'; } catch (e) {}
+    /* sotto i 700 px (telefono in verticale) la tavola e' stretta: avvisa,
+       ma senza bloccare: i due pulsanti sono gia' un gesto dell'utente,
+       quindi l'audio parte subito anche su iOS */
+    function update() {
+      var show = (window.innerWidth < 700) && !viaSession && !viaLocal;
+      box.hidden = !show;
+    }
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', function () { setTimeout(update, 260); });
+    bind('snDemo', 'click', function () {
+      if (window.Demo && window.Demo.start) window.Demo.start();
+      viaSession = true;
+      box.hidden = true;
+      try { sessionStorage.setItem(SMALL_KEY, '1'); } catch (e) {}
+    });
+    bind('snAnyway', 'click', function () {
+      viaLocal = true;
+      viaSession = true;
+      box.hidden = true;
+      try { localStorage.setItem(SMALL_KEY, '1'); } catch (e) {}
+    });
+  }
+
   function wireGuide() {
     bind('btnGuide', 'click', openGuide);
     bind('guideNext', 'click', function () {
@@ -1693,6 +1725,7 @@
   wireTop();
   wireSafety();
   wireGuide();
+  wireSmallScreen();
 
   bind('btnWav', 'click', exportWav);
   bind('btnMidi', 'click', exportMidi);

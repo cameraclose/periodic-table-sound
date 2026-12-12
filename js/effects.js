@@ -154,6 +154,16 @@ var FX = (function () {
     var dry = gain(ctx, 1), wet = gain(ctx, 1);
     var st = { bits: defv(def, 'bits'), sampleRate: defv(def, 'sampleRate'), mix: defv(def, 'mix') };
     var phase = 0, last = 0;
+    if (!ctx.createScriptProcessor) {
+      /* il bitcrusher usa ScriptProcessorNode: senza, si lascia passare il segnale */
+      console.warn('[fx] bitcrusher non supportato (ScriptProcessorNode assente)');
+      input.connect(output);
+      return {
+        input: input, output: output,
+        params: { bits: st.bits, sampleRate: st.sampleRate, mix: st.mix },
+        set: function (id, v) { st[id] = v; this.params[id] = v; }
+      };
+    }
     var proc = ctx.createScriptProcessor(1024, 2, 2);
     proc.onaudioprocess = function (e) {
       var ib = e.inputBuffer, ob = e.outputBuffer;

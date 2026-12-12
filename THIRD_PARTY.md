@@ -1,7 +1,8 @@
 # Audit dei contenuti di terze parti — Periodic Table Sound
 
 Autore del progetto: **Alessio Guarino**. Licenza del codice: MIT.
-Data dell'audit: 12 dicembre 2026.
+Data dell'audit: 12 dicembre 2026 (aggiornata lo stesso giorno dopo la
+riscrittura della demo sonora).
 
 Obiettivo: verificare che il progetto non incorpori contenuti di terze parti
 protetti da licenze incompatibili con MIT, che non usi marchi altrui e che
@@ -73,13 +74,14 @@ Verifiche fatte sul sorgente: nessun `fetch`, `XMLHttpRequest`,
 
 ### La traccia della demo
 
-La composizione di 112 secondi che si avvia con il pulsante **▶ Ascolta la
-demo** è **originale**: è stata **composta da zero** per questo progetto, a
-strati (basso pulsante, beat con il kit di batteria, motivo sulla campana,
-controvoce sul flauto, riverbero e delay), e non riprende né evoca brani o
-artisti specifici. Tutti i suoni sono **sintetizzati con la Web Audio API**
-(oscillatori, filtri, inviluppi e rack DSP in `js/effects.js`): nessun
-campione, nessuna registrazione, nessun file audio.
+La composizione di 24 secondi che si avvia con il pulsante **▶ Ascolta la
+demo** (*Tre Strati - The Layers*) è **originale**: è stata **composta da
+zero** per questo progetto, a tre strati (basso pulsante sull'organo, beat
+con il kit di batteria, motivo sulla campana), senza effetti, e non riprende
+né evoca brani o artisti specifici. Tutti i suoni sono **sintetizzati con la
+Web Audio API** (oscillatori, filtri e inviluppi in `js/audio.js`): nessun
+campione, nessuna registrazione, nessun file audio. Il rack DSP di
+`js/effects.js` resta a disposizione della tavola, ma la demo non lo usa.
 
 La partitura è scritta in termini di numeri atomici, quindi la luce sulla
 tavola indica sempre l'elemento che suona davvero, e viene adattata alla
@@ -173,7 +175,7 @@ non ha quel beacon.
 | 4 | Nessuna licenza nel repository | medio | Aggiunti `LICENSE` (MIT), intestazioni nei file, link nel footer, meta tag e JSON-LD |
 | 5 | Assenza di crediti nelle esportazioni | basso | Metadati MIDI (copyright + testo) e chunk WAV LIST/INFO (titolo, autore, copyright, commento) |
 | 6 | Nessun manifesto delle terze parti | basso | Creato questo file `THIRD_PARTY.md` |
-| 7 | Demo che richiamano brani o artisti noti | basso | La traccia della demo è originale, composta a strati senza riferimenti a brani o artisti; nessun campione registrato |
+| 7 | Demo che richiamano brani o artisti noti | basso | La traccia della demo è originale, composta a tre strati senza riferimenti a brani o artisti e senza effetti; nessun campione registrato |
 
 ## 9. Verifiche eseguite e non eseguite
 

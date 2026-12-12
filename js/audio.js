@@ -70,15 +70,121 @@ var AudioEngine = (function () {
     return { bus: bus, master: master, safety: safety, rack: rack };
   }
 
+  var lastVol = 0.78;
+
+  /* Il contesto nasce e si sblocca DENTRO il gesto dell'utente:
+     Opera e Vivaldi tengono bloccato un contesto creato fuori dal
+     gesto (per esempio dall'anteprima al passaggio del mouse) e non
+     lo sbloccano con un resume() tardivo. */
   function ensure() {
     if (!ctx) {
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      ctx = new AC();
-      graph = buildGraph(ctx, ctx.destination, true);
+      if (!AC) {
+        console.warn('[audio] Web Audio non supportato da questo browser');
+        return null;
+      }
+      try {
+        ctx = new AC();
+        graph = buildGraph(ctx, ctx.destination, true);
+      } catch (e) {
+        console.warn('[audio] creazione AudioContext fallita:', e);
+        ctx = null;
+        graph = null;
+        return null;
+      }
     }
-    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    if (ctx.state === 'suspended' && ctx.resume) {
+      /* ripresa best effort: il percorso sicuro e' unlock() */
+      try {
+        var pr = ctx.resume();
+        if (pr && pr.catch) pr.catch(function (e) {
+          console.warn('[audio] resume() rifiutato:', e && e.name ? e.name : e);
+        });
+      } catch (e2) {
+        console.warn('[audio] resume() non disponibile:', e2);
+      }
+    }
     return ctx;
+  }
+
+  /* Sblocca il contesto e restituisce il contesto pronto a suonare.
+     Va chiamata dentro il gestore del clic: e' l'unico momento in
+     cui il browser autorizza l'avvio dell'audio. */
+  function unlock(c) {
+    c = c || ctx;
+    if (!c) return Promise.resolve(null);
+    /* Safari: in una scheda in secondo piano il contesto e' 'interrupted',
+       non e' un errore: riparte da solo quando la pagina torna in primo piano. */
+    if (c.state === 'running' || c.state === 'interrupted') return Promise.resolve(c);
+    if (!c.resume) return Promise.resolve(null);
+    var p;
+    try {
+      p = c.resume();
+    } catch (e) {
+      console.warn('[audio] resume() fallito:', e);
+      return freshContext();
+    }
+    if (!p || !p.then) return freshContext();
+    var settled = p.then(function () {
+      if (c.state === 'running' || c.state === 'interrupted') return c;
+      return waitRunning(c, 400).then(function (ok) { return ok ? c : freshContext(); });
+    }, function (e) {
+      console.warn('[audio] il browser ha bloccato l avvio dell audio:', e && e.name ? e.name : e);
+      return freshContext();
+    });
+    /* Safari senza un vero gesto: resume() non si risolve mai. Meglio
+       proseguire che restare appesi in attesa per sempre. */
+    return Promise.race([settled, delay(1500).then(function () { return c; })]);
+  }
+
+  function delay(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* Alcuni browser annunciano lo sblocco con uno statechange leggero:
+     si controlla a intervalli brevi, senza dipenderne. */
+  function waitRunning(c, ms) {
+    return new Promise(function (resolve) {
+      var t0 = Date.now();
+      var iv = setInterval(function () {
+        if (c.state === 'running') { clearInterval(iv); resolve(true); return; }
+        if (Date.now() - t0 >= ms) { clearInterval(iv); resolve(c.state === 'running'); return; }
+      }, 60);
+    });
+  }
+
+  /* Contesto bloccato: se ne crea uno nuovo qui dentro, dentro il
+     gesto. Un contesto nato dal gesto e' autorizzato a partire. */
+  function freshContext() {
+    return new Promise(function (resolve) {
+      try {
+        var old = ctx;
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { resolve(null); return; }
+        ctx = new AC();
+        graph = buildGraph(ctx, ctx.destination, true);
+        if (lastVol != null) {
+          try { graph.master.gain.setTargetAtTime(lastVol, ctx.currentTime, 0.02); } catch (e) {}
+        }
+        if (old && old.close) { try { old.close(); } catch (e) {} }
+        console.warn('[audio] contesto ricreato dentro il gesto, stato:', ctx.state);
+        if (ctx.state === 'running') { resolve(ctx); return; }
+        if (ctx.resume) {
+          try {
+            var pr = ctx.resume();
+            if (pr && pr.then) {
+              pr.then(function () { resolve(ctx.state === 'running' ? ctx : null); }, function (e) {
+                console.warn('[audio] il contesto nuovo non e stato autorizzato:', e && e.name ? e.name : e);
+                resolve(null);
+              });
+              return;
+            }
+          } catch (e) {}
+        }
+        resolve(null);
+      } catch (e) {
+        console.warn('[audio] ricreazione del contesto fallita:', e);
+        resolve(null);
+      }
+    });
   }
 
   /* ---------- timbri ---------- */
@@ -686,7 +792,7 @@ var AudioEngine = (function () {
 
   /* ---------- parametri globali ---------- */
 
-  function setVolume(v) { if (!ctx || !graph) return; graph.master.gain.setTargetAtTime(v, ctx.currentTime, 0.02); }
+  function setVolume(v) { lastVol = v; if (!ctx || !graph) return; graph.master.gain.setTargetAtTime(v, ctx.currentTime, 0.02); }
   function setVibrato(rate, cents) {
     ctxStates.forEach(function (st) {
       st.vibRate = rate; st.vibCents = cents;
@@ -749,7 +855,17 @@ var AudioEngine = (function () {
     var total = last + (opts.tail || 2.5);
     var frames = Math.max(1, Math.ceil(sr * total));
     var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    var off = new OAC(2, frames, sr);
+    if (!OAC) {
+      console.warn('[audio] OfflineAudioContext non supportato: export impossibile');
+      return Promise.reject(new Error('OfflineAudioContext non supportato da questo browser'));
+    }
+    var off;
+    try {
+      off = new OAC(2, frames, sr);
+    } catch (e) {
+      console.warn('[audio] OfflineAudioContext non creato:', e);
+      return Promise.reject(new Error('OfflineAudioContext non creato: ' + (e && e.message ? e.message : e)));
+    }
     var g = buildGraph(off, off.destination, false);
     g.master.gain.value = opts.volume == null ? 0.78 : opts.volume;
     var trackGains = {};
@@ -799,6 +915,7 @@ var AudioEngine = (function () {
     setSecondaryTimbre: setSecondaryTimbre,
     noteOn: noteOn,
     noteOff: noteOff,
+    unlock: unlock,
     releaseVoice: releaseVoice,
     setSustain: setSustain,
     get sustain() { return sustain; },

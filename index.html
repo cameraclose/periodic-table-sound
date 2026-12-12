@@ -26,10 +26,29 @@
   "keywords": ["tavola periodica", "musica", "Web Audio API", "MIDI", "WAV"]
 }
 </script>
+<script>
+  /* Il pulsante della demo puo' essere toccato prima che demo.js sia
+     scaricato: il tocco viene ricordato qui e la demo parte appena e'
+     pronta, invece di restare muto. */
+  window.__demoWanted = false;
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#btnDemo') && !window.Demo) window.__demoWanted = true;
+  }, true);
+</script>
 <link rel="stylesheet" href="css/fonts.css?v=13" />
-<link rel="stylesheet" href="css/style.css?v=14" />
+<link rel="stylesheet" href="css/style.css?v=18" />
 </head>
 <body>
+<!-- avviso per schermi piccoli: mostrato solo sotto i 700 px -->
+<div id="smallNotice" class="small-notice" role="status" aria-live="polite" hidden>
+  <p class="small-notice-txt">Periodic Table Sound d&agrave; il meglio su schermi grandi (computer o iPad). Ruota il telefono o prova la demo.</p>
+  <div class="small-notice-act">
+    <button id="snDemo" class="btn small" type="button">Ascolta la demo</button>
+    <button id="snAnyway" class="btn small" type="button">Provalo comunque</button>
+  </div>
+</div>
 <div class="studio" aria-hidden="true"></div>
 
 <header class="topbar">
@@ -48,7 +67,7 @@
     </div>
   </div>
   <div class="top-actions">
-    <button id="btnDemo" class="btn demo-btn" title="Ascolta la dimostrazione musicale: 112 secondi di tavola periodica" aria-label="Ascolta la demo: 112 secondi di tavola periodica">
+    <button id="btnDemo" class="btn demo-btn" title="Ascolta la dimostrazione musicale: 24 secondi di tavola periodica" aria-label="Ascolta la demo: 24 secondi di tavola periodica">
       <span class="demo-btn-top">&#9654; Ascolta la demo</span>
       <span class="demo-btn-sub">Play Demo &middot; Listen to the elements</span>
     </button>
@@ -156,10 +175,10 @@
         <button id="btnRec" class="btn rec">&#9679; Registra</button>
         <label class="field recdur">Durata
           <select id="recDur" title="Quanto dura la registrazione">
-            <option value="0" selected>Loop</option>
             <option value="5">5 s</option>
             <option value="10">10 s</option>
             <option value="15">15 s</option>
+            <option value="0" selected>Come il loop</option>
           </select>
         </label>
         <button id="btnPlay" class="btn">&#9654; Riproduci</button>
@@ -167,13 +186,13 @@
         <button id="btnQuant" class="btn">&#9636; Quantizza</button>
         <button id="btnClear" class="btn">&#9003; Svuota</button>
         <button id="btnClick" class="btn" title="Metronomo">&#9834; Click</button>
-        <label class="field loopbars">Loop
-          <select id="loopBars">
+        <label class="field loopbars" title="Quante battute copre il loop">Loop
+          <select id="loopBars" title="Quante battute copre il loop">
             <option value="1">1 battuta</option>
             <option value="2" selected>2 battute</option>
             <option value="4">4 battute</option>
             <option value="8">8 battute</option>
-            <option value="0">Auto</option>
+            <option value="0">Come la durata</option>
           </select>
         </label>
         <label class="field bpm">BPM<input type="number" id="bpm" min="40" max="240" value="120" /></label>
@@ -208,7 +227,7 @@
         <li><b>Armonia</b>: all'avvio e' attiva la <b>pentatonica maggiore in Do</b>: gli elementi fuori scala si spengono e la composizione diventa armonia. Scegli un'altra <b>scala</b> (maggiore, minore, pentatonica) e la <b>tonica</b>, oppure <b>Libera</b> per sbloccare tutte le note. <i>Prova</i> la suona.</li>
         <li><b>Batteria</b>: il timbro <b>Batteria elettronica</b> è un kit completo. Ogni famiglia chimica attiva un componente (cassa, tom, rullante, clap, hi-hat, crash, ride, rimshot) e la nota dell'elemento lo intona.</li>
         <li><b>Multi-traccia</b>: il punto rosso <b>arma</b> la traccia su cui registri. <b>Registra</b> sostituisce il contenuto della traccia armata, <b>Quantizza</b> la allinea alla griglia 1/16, <b>M</b>/<b>S</b> silenziano o isolano.</li>
-        <li><b>Tempo e loop</b>: imposta le battute del loop, il BPM e la <b>durata</b> della registrazione (Loop, 5, 10 o 15 secondi); aggiungi tracce con <b>+ Traccia</b> e clicca sul binario per spostare la posizione.</li>
+        <li><b>Tempo e loop</b>: imposta le battute del <b>loop</b>, il BPM e la <b>durata</b> della registrazione (5, 10, 15 secondi, oppure la durata del loop); aggiungi tracce con <b>+ Traccia</b> e clicca sul binario per spostare la posizione.</li>
         <li><b>Esporta</b>: il <b>Mixdown WAV</b> fonde tutte le tracce, il <b>MIDI multi-traccia</b> salva un canale per traccia.</li>
       </ul>
       </details>
@@ -221,18 +240,17 @@
   <div class="demo-now">
     <span id="demoSym" class="demo-sym">&#9679;</span>
     <span class="demo-txt">
-      <b id="demoName">Periodic Symphony</b>
-      <small id="demoNote">112 secondi di tavola periodica</small>
+      <b id="demoName">Tre Strati</b>
+      <small id="demoNote">24 secondi: basso, beat e melodia</small>
     </span>
   </div>
   <div class="demo-mid">
     <div class="demo-head">
-      <b id="demoSection">Introduction - The Elements</b>
+      <b id="demoSection">Tre Strati - The Layers</b>
       <span id="demoMeta">120 BPM</span>
     </div>
     <div class="demo-track">
       <div class="demo-fill" id="demoFill"></div>
-      <div class="demo-marks" id="demoMarks"></div>
       <div class="demo-dot" id="demoDot"></div>
     </div>
   </div>
@@ -240,7 +258,7 @@
     <button id="demoPlay" class="btn tiny" title="Riproduci / Pausa">&#9654;</button>
     <button id="demoStop" class="btn tiny" title="Ferma">&#9632;</button>
     <button id="demoReplay" class="btn tiny" title="Rigioca dall'inizio">&#8635;</button>
-    <span id="demoTime" class="demo-time">0:00.0 / 1:30.0</span>
+    <span id="demoTime" class="demo-time">0:00.0 / 0:24.0</span>
     <label class="demo-vol" title="Volume della demo">
       <span>Vol</span>
       <input id="demoVol" type="range" min="0" max="100" value="85" aria-label="Volume della demo" />
@@ -252,8 +270,8 @@
 
 <script src="js/data.js?v=10"></script>
 <script src="js/fx-spec.js?v=10"></script>
-<script src="js/effects.js?v=10"></script>
-<script src="js/audio.js?v=10"></script>
+<script src="js/effects.js?v=12"></script>
+<script src="js/audio.js?v=12"></script>
 <!-- ============ mini-guida al primo avvio ============ -->
 <div id="guide" class="guide" hidden>
   <div class="guide-box" role="dialog" aria-modal="true" aria-labelledby="guide-t" aria-describedby="guide-d">
@@ -268,7 +286,7 @@
   </div>
 </div>
 
-<script src="js/app.js?v=13"></script>
-<script src="js/demo.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
+<script src="js/demo.js?v=20"></script>
 </body>
 </html>

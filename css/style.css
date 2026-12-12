@@ -116,17 +116,20 @@ kbd{font:inherit;font-size:10px;padding:1px 5px;border-radius:4px;background:rgb
   background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,120,215,.45),rgba(95,195,255,.5),rgba(255,215,120,.45),rgba(255,255,255,.92));
   filter:blur(7px);opacity:.8;
 }
-.ptable-wrap{position:relative}
+/* Il contenitore della tavola: e' l'unica parte che puo' scorrere in
+   orizzontale, e serve anche da query container per calcolare la cella
+   sullo spazio realmente disponibile. */
+.ptable-wrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;container-type:inline-size}
 .ptable-overlay{
   position:absolute;
-  left:calc(2 * (var(--cell-w) + var(--gap)) + 8px);
+  left:calc(2 * (var(--col) + var(--gap)) + 8px);
   top:calc(var(--head-h) + var(--gap) + 8px);
-  width:calc(14 * (var(--cell-w) + var(--gap)) - 18px);
-  height:calc(3 * (var(--cell-h) + var(--gap)) - 20px);
+  width:calc(14 * (var(--col) + var(--gap)) - 18px);
+  height:calc(3 * (var(--row) + var(--gap)) - 20px);
   display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
   pointer-events:none;z-index:2;
 }
-.ptable-main{position:relative}
+.ptable-main{position:relative;min-width:0}
 .plaque-title{
   font-family:'Special Elite','Courier New',monospace;font-weight:400;
   font-size:clamp(15px,1.45vw,25px);letter-spacing:.04em;margin:0;color:var(--ink);
@@ -135,20 +138,30 @@ kbd{font:inherit;font-size:10px;padding:1px 5px;border-radius:4px;background:rgb
 
 /* ---------- griglia ---------- */
 .ptable-scroll{overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;min-width:0}
-.ptable-layout{display:grid;grid-template-columns:20px auto;gap:var(--gap);width:max-content}
-.ptable-layout.s{--cell-w:58px;--cell-h:74px;--gap:4px}
+/* La tavola non ha larghezze fisse: ogni dimensione dichiara solo la
+   cella massima, poi la cella reale e' il minimo fra quella e lo spazio
+   disponibile nel pannello. --col-k e' il rapporto larghezza/altezza
+   della cella (l'altezza resta proporzionale). */
+.ptable-layout{
+  display:grid;grid-template-columns:20px minmax(0,1fr);gap:var(--gap);
+  width:100%;max-width:100%;min-width:0;
+  --cell-min:40px;
+  --col:max(var(--cell-min),min(var(--cell-w),calc((100cqw - 20px - 18 * var(--gap)) / 18)));
+  --row:calc(var(--col) / var(--col-k));
+}
+.ptable-layout.s{--cell-w:58px;--cell-h:74px;--gap:4px;--col-k:.78378}
 .ptable-layout.s .ptable-overlay{top:calc(var(--head-h) + var(--gap) + 6px)}
-.ptable-layout.m{--cell-w:68px;--cell-h:86px;--gap:5px}
-.ptable-layout.l{--cell-w:84px;--cell-h:104px;--gap:6px}
-.ptable-head{display:grid;grid-template-columns:repeat(18,var(--cell-w));gap:var(--gap);margin-bottom:var(--gap);height:var(--head-h)}
+.ptable-layout.m{--cell-w:68px;--cell-h:86px;--gap:5px;--col-k:.79070}
+.ptable-layout.l{--cell-w:84px;--cell-h:104px;--gap:6px;--col-k:.80769}
+.ptable-head{display:grid;grid-template-columns:repeat(18,minmax(var(--cell-min),var(--col)));gap:var(--gap);margin-bottom:var(--gap);height:var(--head-h)}
 .ptable-head span{font-size:9px;color:rgba(27,30,38,.42);text-align:center;font-family:'Space Grotesk',sans-serif}
-.ptable-side{display:grid;grid-template-rows:repeat(7,var(--cell-h)) 12px repeat(2,var(--cell-h));gap:var(--gap);margin-top:calc(var(--head-h) + var(--gap))}
+.ptable-side{display:grid;grid-template-rows:repeat(7,var(--row)) 12px repeat(2,var(--row));gap:var(--gap);margin-top:calc(var(--head-h) + var(--gap))}
 .ptable-side span{display:flex;align-items:center;justify-content:center;font-size:9px;color:rgba(27,30,38,.34);font-family:'Space Grotesk',sans-serif}
-.ptable{display:grid;grid-template-columns:repeat(18,var(--cell-w));grid-template-rows:repeat(7,var(--cell-h)) 12px repeat(2,var(--cell-h));gap:var(--gap)}
+.ptable{display:grid;grid-template-columns:repeat(18,minmax(var(--cell-min),var(--col)));grid-template-rows:repeat(7,var(--row)) 12px repeat(2,var(--row));gap:var(--gap)}
 .ptable > *{min-width:0}
 
 .el{
-  position:relative;cursor:pointer;overflow:hidden;border-radius:2px;min-width:0;
+  position:relative;cursor:pointer;overflow:hidden;border-radius:2px;min-width:0;aspect-ratio:var(--col-k);
   background:linear-gradient(180deg,color-mix(in srgb,var(--c) 42%,rgba(255,255,255,.82)),color-mix(in srgb,var(--c) 26%,rgba(255,255,255,.5)));
   border:1px solid color-mix(in srgb,var(--c) 68%,rgba(22,24,32,.42));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55);
@@ -243,7 +256,7 @@ kbd{font:inherit;font-size:10px;padding:1px 5px;border-radius:4px;background:rgb
 /* ---------- scala ---------- */
 .scale-info{
   font-family:'Space Grotesk',sans-serif;font-size:9.5px;letter-spacing:.08em;
-  color:var(--muted);white-space:nowrap;
+  color:var(--muted);white-space:nowrap;flex:0 0 auto;
 }
 .el.blocco{animation:blocco .34s ease}
 @keyframes blocco{
@@ -428,15 +441,21 @@ input[type=checkbox]{accent-color:#2a2e38;width:15px;height:15px;cursor:pointer}
 
 
 /* ---------- testata lastra ---------- */
+/* La barra dei controlli va a capo: nessun controllo puo' stringersi o
+   uscire dalla cornice, e sotto i 900 px il titolo passa su una riga
+   tutta sua, senza spezzarsi. */
 .plaque-head{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px 12px;
   padding:0 4px 12px;margin-bottom:14px;border-bottom:1px solid rgba(22,24,32,.12);
+  min-width:0;max-width:100%;
 }
 .plaque-cap{
   font-family:'Special Elite','Courier New',monospace;font-size:10.5px;letter-spacing:.14em;
   text-transform:uppercase;color:var(--muted);
+  flex:0 0 auto;white-space:nowrap;
 }
-.plaque-head .field{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.plaque-head .field{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:7px;flex:0 0 auto;white-space:nowrap}
+.plaque-head .btn{flex:0 0 auto}
 
 
 /* ---------- modalita colore ---------- */
@@ -462,7 +481,7 @@ input[type=checkbox]{accent-color:#2a2e38;width:15px;height:15px;cursor:pointer}
 .el.latched .nm,.el.latched .mass{color:rgba(255,255,255,.88)}
 
 /* selettore segmentato */
-.seg{display:inline-flex;border:1px solid rgba(30,35,50,.2);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.62)}
+.seg{display:inline-flex;flex:0 0 auto;white-space:nowrap;border:1px solid rgba(30,35,50,.2);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.62)}
 .seg button{font:inherit;font-size:10.5px;font-weight:600;color:var(--muted);background:none;border:0;padding:5px 12px;cursor:pointer;transition:background .2s,color .2s}
 .seg button+button{border-left:1px solid rgba(30,35,50,.12)}
 .seg button:hover{color:var(--ink)}
@@ -480,7 +499,6 @@ input[type=checkbox]{accent-color:#2a2e38;width:15px;height:15px;cursor:pointer}
   text-decoration-color:rgba(27,30,38,.35);
 }
 .lic-link:hover{color:var(--ink);text-decoration-color:currentColor}
-.plaque-head{gap:12px}
 .plaque-cap{margin-right:auto}
 
 
@@ -506,7 +524,7 @@ input[type=checkbox]{accent-color:#2a2e38;width:15px;height:15px;cursor:pointer}
 .fam-chip span{font-size:9.5px;color:var(--muted)}
 
 
-/* ---------- demo sonora: Periodic Symphony ---------- */
+/* ---------- demo sonora: Tre Strati ---------- */
 .demo-btn{
   display:flex;flex-direction:column;align-items:flex-start;gap:2px;
   padding:8px 16px;border-radius:10px;line-height:1.05;
@@ -554,8 +572,6 @@ body.demo-open .layout{padding-bottom:120px}
 .demo-head span{font-family:'Space Grotesk',sans-serif;font-size:9px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
 .demo-track{position:relative;height:7px;border-radius:999px;background:rgba(30,35,50,.13)}
 .demo-fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#2a2e38,#4c8fe0)}
-.demo-marks{position:absolute;inset:0}
-.demo-marks i{position:absolute;top:-3px;width:1px;height:13px;background:rgba(30,35,50,.28)}
 .demo-dot{
   position:absolute;top:50%;left:0;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;
   background:#16181e;box-shadow:0 0 0 3px rgba(255,255,255,.92),0 2px 7px rgba(30,35,50,.35);
@@ -708,3 +724,116 @@ body.demo-open .layout{padding-bottom:120px}
   box-shadow:0 0 8px rgba(0,0,0,.35);
 }
 .track.armed .t-lane{border-color:rgba(226,58,84,.35)}
+
+/* ---------- schermi piccoli, safe area e touch ---------- */
+:root{
+  --sat:env(safe-area-inset-top,0px);
+  --sab:env(safe-area-inset-bottom,0px);
+  --sal:env(safe-area-inset-left,0px);
+  --sar:env(safe-area-inset-right,0px);
+}
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  padding-left:var(--sal);
+  padding-right:var(--sar);
+  touch-action:manipulation;
+  -webkit-text-size-adjust:100%;
+}
+.topbar{
+  padding-top:calc(16px + var(--sat));
+  padding-left:calc(30px + var(--sal));
+  padding-right:calc(30px + var(--sar));
+}
+.layout{padding-bottom:calc(46px + var(--sab))}
+body.demo-open .layout{padding-bottom:calc(120px + var(--sab))}
+@media (max-width:860px){ body.demo-open .layout{padding-bottom:calc(170px + var(--sab))} }
+
+/* --- avviso per schermi piccoli --- */
+.small-notice{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;
+  padding:9px calc(16px + var(--sar)) 9px calc(16px + var(--sal));
+  background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.74));
+  border-bottom:1px solid rgba(30,35,50,.12);
+  font-size:12px;line-height:1.45;color:var(--ink-soft);
+}
+.small-notice p{margin:0;flex:1 1 230px;min-width:0}
+.small-notice-act{display:flex;gap:8px;flex-wrap:wrap;flex:0 0 auto}
+.small-notice .btn{min-height:44px;padding:9px 14px;white-space:nowrap}
+
+/* --- la tavola e' l'unica parte che scorre in orizzontale --- */
+.ptable-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ptable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.ptable-scroll,#ptable,.ptable-layout{
+  touch-action:manipulation;
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+}
+
+
+/* --- telefono e tablet: bersagli di tocco comodi, niente overflow --- */
+@media (max-width:860px){
+  html,body{overflow-x:hidden}
+  .layout{max-width:100%;padding-left:calc(16px + var(--sal));padding-right:calc(16px + var(--sar))}
+  .panel{min-width:0}
+  .topbar{gap:12px}
+  .top-actions{width:100%;justify-content:flex-start}
+  .btn{min-height:44px;padding:10px 14px;font-size:12px}
+  .btn.tiny{min-height:44px;padding:10px 12px}
+  .seg button{min-height:44px;padding:9px 12px}
+  .demo-player .btn{min-width:44px;min-height:44px}
+  .demo-vol input{width:96px;min-height:28px}
+  .demo-player{padding-left:calc(14px + var(--sal));padding-right:calc(14px + var(--sar));padding-bottom:calc(12px + var(--sab))}
+}
+
+/* --- telefono in orizzontale: poco spazio verticale --- */
+@media (max-height:520px) and (orientation:landscape){
+  .topbar{padding-top:calc(8px + var(--sat));padding-bottom:8px}
+  .brand-text p{display:none}
+  .layout{padding-top:12px}
+  .demo-player{padding-top:8px;padding-bottom:calc(8px + var(--sab))}
+}
+
+@media (max-width:640px){
+  .small-notice{font-size:11.5px}
+  .small-notice-act{width:100%}
+  .small-notice .btn{flex:1 1 auto}
+  .demo-player .demo-time{width:100%}
+}
+/* ---------- barra dei controlli: schermi stretti e schermi bassi ---------- */
+/* Sotto i 900 px il titolo della lastra va su una riga tutta sua: non si
+   spezza e non spinge i selettori fuori dal pannello. */
+@media (max-width:900px){
+  .plaque-cap{flex:1 0 100%;margin-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plaque-head{gap:8px 10px}
+}
+
+/* Telefono in orizzontale (altezza sotto i 500 px): meno margini verticali e
+   caratteri piu' piccoli, cosi' la tavola resta visibile senza scorrere. */
+@media (max-height:500px){
+  .plaque{padding:16px 16px 12px 28px;border-radius:18px}
+  .plaque::before{inset:-6px;border-radius:22px;padding:6px}
+  .plaque-head{padding-bottom:8px;margin-bottom:10px;gap:7px 9px}
+  .plaque-cap{font-size:9.5px;letter-spacing:.10em}
+  .plaque-head .field{font-size:10px;gap:5px}
+  .plaque-head select{font-size:11px}
+  .scale-info{font-size:9px}
+  .seg button{font-size:10px;padding:4px 10px;min-height:44px}
+  .plaque-head .btn.tiny{min-height:44px}
+  .layout{padding-top:10px;padding-bottom:calc(28px + var(--sab))}
+}
+
+/* ---------- la pallina "Created by MiniMax Code" aggiunta dall'hosting ---------- */
+/* Non e' parte del progetto, ma sta sopra tutto: sui schermi bassi viene
+   ridimensionata e, quando il player della demo e' aperto, alzata sopra i
+   comandi. Il pulsante di chiusura resta. */
+body.demo-open #minimax-floating-ball{bottom:calc(84px + var(--sab))}
+@media (max-height:500px){
+  #minimax-floating-ball{bottom:calc(8px + var(--sab));right:calc(8px + var(--sar));padding:5px 8px;border-radius:9px}
+  #minimax-floating-ball .minimax-logo-wave{width:13px;height:13px}
+  #minimax-floating-ball .minimax-ball-text{font-size:10px}
+  #minimax-floating-ball .minimax-close-icon{width:15px;height:15px;font-size:13px;margin-left:5px}
+  body.demo-open #minimax-floating-ball{bottom:calc(120px + var(--sab))}
+}
+
