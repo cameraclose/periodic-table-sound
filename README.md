@@ -2,8 +2,7 @@
 
 **Autore:** Alessio Guarino
 **Licenza:** MIT (codice) · CC BY 4.0 (testi, documentazione e grafica originali)
-**Demo:** https://qjypbvrdwkx6w.space.mcode.io/
-
+**Demo:** (https://cameraclose.github.io/periodic-table-sound/)
 La tavola periodica come strumento musicale. Ogni elemento è una nota: il
 numero atomico Z decide la classe cromatica, il periodo decide l'ottava.
 118 elementi, 9 timbri sintetizzati, un rack di 21 effetti, registrazione
