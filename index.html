@@ -26,8 +26,8 @@
   "keywords": ["tavola periodica", "musica", "Web Audio API", "MIDI", "WAV"]
 }
 </script>
-<link rel="stylesheet" href="css/fonts.css?v=9" />
-<link rel="stylesheet" href="css/style.css?v=9" />
+<link rel="stylesheet" href="css/fonts.css?v=13" />
+<link rel="stylesheet" href="css/style.css?v=14" />
 </head>
 <body>
 <div class="studio" aria-hidden="true"></div>
@@ -48,6 +48,10 @@
     </div>
   </div>
   <div class="top-actions">
+    <button id="btnDemo" class="btn demo-btn" title="Ascolta la dimostrazione musicale: 112 secondi di tavola periodica" aria-label="Ascolta la demo: 112 secondi di tavola periodica">
+      <span class="demo-btn-top">&#9654; Ascolta la demo</span>
+      <span class="demo-btn-sub">Play Demo &middot; Listen to the elements</span>
+    </button>
     <button id="btnGuide" class="btn" title="Guida rapida" aria-label="Apri la guida rapida">?</button>
     <button id="btnAtomic" class="btn" title="Suona gli elementi da Z=1 a Z=118 in ordine atomico">&#9654; Ordine atomico</button>
     <button id="btnPedal" class="btn" title="Pedale di sustain (tieni premuto Shift)">Pedale <kbd>Shift</kbd></button>
@@ -213,12 +217,43 @@
   </aside>
 </main>
 
+<div id="demoPlayer" class="demo-player" hidden>
+  <div class="demo-now">
+    <span id="demoSym" class="demo-sym">&#9679;</span>
+    <span class="demo-txt">
+      <b id="demoName">Periodic Symphony</b>
+      <small id="demoNote">112 secondi di tavola periodica</small>
+    </span>
+  </div>
+  <div class="demo-mid">
+    <div class="demo-head">
+      <b id="demoSection">Introduction - The Elements</b>
+      <span id="demoMeta">120 BPM</span>
+    </div>
+    <div class="demo-track">
+      <div class="demo-fill" id="demoFill"></div>
+      <div class="demo-marks" id="demoMarks"></div>
+      <div class="demo-dot" id="demoDot"></div>
+    </div>
+  </div>
+  <div class="demo-ctrl">
+    <button id="demoPlay" class="btn tiny" title="Riproduci / Pausa">&#9654;</button>
+    <button id="demoStop" class="btn tiny" title="Ferma">&#9632;</button>
+    <button id="demoReplay" class="btn tiny" title="Rigioca dall'inizio">&#8635;</button>
+    <span id="demoTime" class="demo-time">0:00.0 / 1:30.0</span>
+    <label class="demo-vol" title="Volume della demo">
+      <span>Vol</span>
+      <input id="demoVol" type="range" min="0" max="100" value="85" aria-label="Volume della demo" />
+    </label>
+  </div>
+</div>
+
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="js/data.js?v=9"></script>
-<script src="js/fx-spec.js?v=9"></script>
-<script src="js/effects.js?v=9"></script>
-<script src="js/audio.js?v=9"></script>
+<script src="js/data.js?v=10"></script>
+<script src="js/fx-spec.js?v=10"></script>
+<script src="js/effects.js?v=10"></script>
+<script src="js/audio.js?v=10"></script>
 <!-- ============ mini-guida al primo avvio ============ -->
 <div id="guide" class="guide" hidden>
   <div class="guide-box" role="dialog" aria-modal="true" aria-labelledby="guide-t" aria-describedby="guide-d">
@@ -233,6 +268,7 @@
   </div>
 </div>
 
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=13"></script>
+<script src="js/demo.js?v=16"></script>
 </body>
 </html>

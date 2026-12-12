@@ -2,12 +2,8 @@
 
 **Autore:** Alessio Guarino
 **Licenza:** MIT (codice) · CC BY 4.0 (testi, documentazione e grafica originali)
-## Contributi 
+**Demo:** https://cameraclose.github.io/periodic-table-sound/
 
-Concept, mappatura elementi → note, scale, struttura dell'interfaccia e
-scelte di design: Alessio Guarino. Il codice è stato generato con
-l'assistenza di MiniMax Code sulla base delle sue istruzioni.
-**Demo:** (https://cameraclose.github.io/periodic-table-sound/)
 La tavola periodica come strumento musicale. Ogni elemento è una nota: il
 numero atomico Z decide la classe cromatica, il periodo decide l'ottava.
 118 elementi, 9 timbri sintetizzati, un rack di 21 effetti, registrazione
@@ -32,6 +28,30 @@ multi-traccia, quantizzazione ed export WAV e MIDI.
    multi-traccia** salva un canale per traccia. Entrambi i file contengono i
    crediti di attribuzione nei metadati.
 
+## Demo sonora
+
+Il pulsante **▶ Ascolta la demo** in alto a destra avvia una composizione di
+112 secondi interamente generata dal motore di sintesi del progetto: nessun
+campione, nessun file audio esterno, nessuna rete.
+
+Le sezioni sono *Introduction - The Elements* (0-15 s), *Elettronico - The
+Circuit* (15-35 s), *Harmony - The Elements Together* (35-55 s), *Rhythm - The
+Atomic Beat* (55-70 s), *Full Composition - Periodic Symphony* (70-90 s) e
+*Groove - Pulse Finale* (90-112 s).
+
+*Elettronico - The Circuit* è una **traccia originale**, composta da zero per
+questo progetto e costruita a strati: basso pulsante, beat con il kit di
+batteria, motivo sulla campana, controvoce sul flauto e il delay che risponde.
+Non riprende né evoca brani o artisti specifici. Tutte le note stanno nella
+**scala attiva** scelta dal visitatore: la partitura viene adattata alla
+tonica e al modo selezionati, mantenendo il contorno melodico.
+
+Durante la riproduzione la tavola si illumina sugli elementi che stanno
+suonando e il player in basso mostra simbolo e nome dell'elemento, sezione
+corrente, BPM, strumento e progressione, con Play/Pausa, Stop, Replay e
+volume. La demo si interrompe da sola se suoni un elemento o se premi Registra,
+e al termine ripristina il rack di effetti com'era prima.
+
 ## Requisiti
 
 Nessuna installazione, nessuna dipendenza, nessuna richiesta di rete: è un
@@ -51,6 +71,7 @@ o click attiva l'AudioContext, come richiesto dai browser.
     js/effects.js         implementazione DSP del rack di effetti
     js/fx-spec.js         specifica degli effetti
     js/app.js             interfaccia, trasporto, registrazione, export
+    js/demo.js            partitura e controller della demo sonora
     LICENSE               licenza MIT del codice
     THIRD_PARTY.md        audit dei contenuti di terze parti
 

@@ -629,6 +629,7 @@
   var toccoConsumato = false;
 
   tbl.addEventListener('pointerdown', function (e) {
+    if (window.Demo) window.Demo.interrupt();
     if (e.pointerType === 'mouse') return;
     var t = e.target.closest ? e.target.closest('.el') : null;
     if (!t) return;
@@ -661,6 +662,8 @@
   tbl.addEventListener('pointercancel', chiudiTocco);
 
   tbl.addEventListener('click', function (e) {
+    /* la demo sonora si interrompe quando l'utente prende il comando */
+    if (window.Demo) window.Demo.interrupt();
     /* il tocco e' gia' stato gestito: niente doppio innesco */
     if (toccoConsumato) { toccoConsumato = false; return; }
     var t = e.target.closest ? e.target.closest('.el') : null;
@@ -1598,6 +1601,7 @@
 
   function wireTransport() {
     bind('btnRec', 'click', function () {
+      if (window.Demo) window.Demo.interrupt();
       try {
         if (state.rec.active) stopRec(); else startRec();
       } catch (e) { failSafe('Registrazione interrotta: ' + errMsg(e)); }

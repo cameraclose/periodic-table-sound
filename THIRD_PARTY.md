@@ -71,6 +71,21 @@ Verifiche fatte sul sorgente: nessun `fetch`, `XMLHttpRequest`,
 `.wav`, `.m4a`. L'unico riferimento a un file `.wav` è il nome del file
 **prodotto** dall'export (`periodic-table-sound-mixdown.wav`).
 
+### La traccia della demo
+
+La composizione di 112 secondi che si avvia con il pulsante **▶ Ascolta la
+demo** è **originale**: è stata **composta da zero** per questo progetto, a
+strati (basso pulsante, beat con il kit di batteria, motivo sulla campana,
+controvoce sul flauto, riverbero e delay), e non riprende né evoca brani o
+artisti specifici. Tutti i suoni sono **sintetizzati con la Web Audio API**
+(oscillatori, filtri, inviluppi e rack DSP in `js/effects.js`): nessun
+campione, nessuna registrazione, nessun file audio.
+
+La partitura è scritta in termini di numeri atomici, quindi la luce sulla
+tavola indica sempre l'elemento che suona davvero, e viene adattata alla
+**scala attiva** scelta dal visitatore (tonica e modo), così la traccia resta
+sempre nella tonalità scelta.
+
 ## 4. Marchi
 
 **"Pantone" è un marchio registrato** e il progetto non lo usa più.
@@ -158,6 +173,7 @@ non ha quel beacon.
 | 4 | Nessuna licenza nel repository | medio | Aggiunti `LICENSE` (MIT), intestazioni nei file, link nel footer, meta tag e JSON-LD |
 | 5 | Assenza di crediti nelle esportazioni | basso | Metadati MIDI (copyright + testo) e chunk WAV LIST/INFO (titolo, autore, copyright, commento) |
 | 6 | Nessun manifesto delle terze parti | basso | Creato questo file `THIRD_PARTY.md` |
+| 7 | Demo che richiamano brani o artisti noti | basso | La traccia della demo è originale, composta a strati senza riferimenti a brani o artisti; nessun campione registrato |
 
 ## 9. Verifiche eseguite e non eseguite
 
